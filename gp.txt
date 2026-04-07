@@ -1,0 +1,55 @@
+.section .data
+    .extern dados        # dados vem de outro arquivo
+
+    .section .text
+    .globl main
+
+main:
+    pushl %ebp
+    movl %esp, %ebp
+
+    subl $16, %esp       # espaço para variáveis locais
+
+    movl $0, -4(%ebp)    # int i = 0
+    movl $dados, -8(%ebp) # St *p = dados
+    movl $0, -12(%ebp)   # int max = 0
+
+loop:
+    movl -4(%ebp), %eax
+    cmpl $3, %eax
+    jge end_loop         # if (i >= 3) break
+
+    movl -8(%ebp), %eax  # eax = p
+
+    movl (%eax), %ebx    # ebx = p->cc
+    cmpl $0, %ebx
+    je next              # if (!p->cc) pula
+
+    movl 4(%eax), %ebx   # ebx = p->ci
+    movl -12(%ebp), %ecx # ecx = max
+
+    cmpl %ecx, %ebx
+    jle next             # if (ci <= max) pula
+
+    movl %ebx, -12(%ebp) # max = ci
+
+next:
+    addl $8, -8(%ebp)    # p++ (cada struct tem 8 bytes)
+
+    incl -4(%ebp)        # i++
+
+    jmp loop
+
+end_loop:
+    pushl -12(%ebp)      # printf("%d\n", max)
+    pushl $fmt
+    call printf
+    addl $8, %esp
+
+    movl $0, %eax
+    leave
+    ret
+
+.section .rodata
+fmt:
+    .string "%d\n"
