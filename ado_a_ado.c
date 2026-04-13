@@ -17,24 +17,23 @@ typedef struct abb {
 }ABB;
 
 
-
-Nodo novo_no(int chave, int altura) {
-	Nodo novo = (Nodo)malloc(sizeof(Nodo));
-	novo.chave = chave;
-	novo.altura = altura;
-	novo.esq = NULL;
-	novo.dir = NULL;
+Nodo* novo_no(int chave, int altura) {
+	Nodo* novo = (Nodo*)malloc(sizeof(Nodo));
+	novo->chave = chave;
+	novo->altura = altura;
+	novo->esq = NULL;
+	novo->dir = NULL;
 	return novo;
 }
 
 Nodo cria_arvora(int* chave) {
-	ABB novo;
+	ABB* novo = (ABB*)malloc(sizeof(ABB));
 	int dir = 0;
-	int esq
+	int esq = 0;
 	for (int i = 0; i < 10; i++) {
-		if (novo.raiz->chave == NULL) {
-			chave[i] = novo.raiz->chave;
-			novo.raiz->altura = i;
+		if (novo->raiz->chave == NULL) {
+			chave[i] = novo->raiz->chave;
+			novo->raiz->altura = i;
 			if (chave[i + 1] != NULL) {
                 int A = chave[i];
 				int B = chave[i + 1];
@@ -47,19 +46,11 @@ Nodo cria_arvora(int* chave) {
 					esq = A;
 				}
 			}
-			novo.raiz->esq = novo.raiz;
-			novo.raiz->dir = dir;
+			novo->raiz->esq = novo_no(esq, i+1);
+			novo->raiz->dir = novo_no(dir, i+1);
+			novo->raiz = novo->raiz->dir;
 		}
 	}
-}
-
-Nodo novo_no(int chave, int altura) {
-	Nodo novo = (Nodo*)malloc(sizeof(Nodo));
-	novo.chave = chave;
-	novo.altura = altura;
-	novo.esq = NULL;
-	novo.dir = NULL;
-	return novo;
 }
 
 
