@@ -1,0 +1,174 @@
+========================================
+
+ARQUIVO: add.s
+
+========================================
+
+.text
+.globl add
+
+add:
+# a em %edi
+# b em %esi
+# c em %edx
+
+movl %edi, %eax
+addl %esi, %eax
+addl %edx, %eax
+
+ret
+
+========================================
+
+ARQUIVO: main_add.c
+
+========================================
+
+#include <stdio.h>
+
+int add (int a, int b, int c);
+
+int main (void) {
+printf("%d\n", add(1,2,3));
+return 0;
+}
+
+========================================
+
+COMPILAÇÃO (add)
+
+========================================
+
+gcc -Wall -no-pie -o prog add.s main_add.c
+
+========================================
+
+ARQUIVO: fat.s
+
+========================================
+
+.text
+.globl fat
+
+fat:
+pushq %rbp
+movq %rsp, %rbp
+
+# n em %edi
+
+cmpl $0, %edi
+jne rec
+
+movl $1, %eax
+jmp end
+
+rec:
+pushq %rdi
+
+subl $1, %edi
+call fat
+
+popq %rdi
+
+imull %edi, %eax
+
+end:
+popq %rbp
+ret
+
+========================================
+
+ARQUIVO: main_fat.c
+
+========================================
+
+#include <stdio.h>
+
+int fat (int n);
+
+int main (void) {
+printf("%d\n", fat(5));
+return 0;
+}
+
+========================================
+
+COMPILAÇÃO (fat)
+
+========================================
+
+gcc -Wall -no-pie -o prog fat.s main_fat.c
+
+========================================
+
+ARQUIVO: foo.s
+
+========================================
+
+.text
+.globl foo
+
+foo:
+pushq %rbp
+movq %rsp, %rbp
+
+# a -> %rdi
+# n -> %esi
+
+movl $0, %ecx      # i = 0
+movl $0, %eax      # s = 0
+
+loop:
+cmpl %esi, %ecx
+jge end
+
+# a[i]
+movl (%rdi, %rcx, 4), %edx
+
+addl %edx, %eax
+
+cmpl $0, %edx
+jne next
+
+movl %eax, (%rdi, %rcx, 4)
+movl $0, %eax
+
+next:
+incl %ecx
+jmp loop
+
+end:
+popq %rbp
+ret
+
+========================================
+
+ARQUIVO: main_foo.c
+
+========================================
+
+#include <stdio.h>
+
+void foo (int a[], int n);
+
+int main(void) {
+int v[] = {1,2,0,3,4,0,5};
+
+foo(v, 7);
+
+for (int i = 0; i < 7; i++) {
+    printf("%d ", v[i]);
+}
+printf("\n");
+
+return 0;
+
+}
+
+========================================
+
+COMPILAÇÃO (foo)
+
+========================================
+
+gcc -Wall -no-pie -o prog foo.s main_foo.c
